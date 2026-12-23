@@ -117,7 +117,7 @@ export const unit4: Unit = {
       kind: 'exercises',
       exercises: [
         { kind: 'choice', prompt: '¿Cómo se dice "agua"?', options: ['voda', 'vino', 'mleko'], answer: 0 },
-        { kind: 'fill', prompt: 'Completá: "Tomo café."', before: 'Pijem', after: '.', options: ['kavo', 'kava', 'kavi'], answer: 0 },
+        { kind: 'fill', prompt: 'Completá: "Quiero sopa."', before: 'Želim', after: '.', options: ['juha', 'juho', 'juhi'], answer: 1 },
         { kind: 'listen', sl: 'Račun, prosim.', options: ['La cuenta, por favor.', 'Un café, por favor.', 'Agua, por favor.'], answer: 0 },
         { kind: 'order', prompt: 'Armá: "Me gusta el pan y el queso." (mujer)', words: ['Rada', 'imam', 'kruh', 'in', 'sir.'], distractors: ['Rad'] },
         { kind: 'choice', prompt: '¿Qué significa "Kaj boste?"', options: ['¿Qué va a tomar?', '¿Dónde está?', '¿Cuánto cuesta?'], answer: 0 },

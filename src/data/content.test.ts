@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildSections, examplesOf, extraWordsFor, vocabularyOf } from '../lib/generate'
+import { looseSignature } from '../lib/exercises'
+import { buildSections, examplesOf, extraWordsFor, splitExamples, vocabularyOf } from '../lib/generate'
 import { templateProblems } from '../lib/templates'
 import { GENDER_WORDS } from './gender'
 import { TRAVEL_GROUPS } from './travel'
@@ -13,6 +14,10 @@ function exerciseProblems(ex: Exercise): string[] {
   if (ex.kind === 'order') {
     if (ex.words.length < 2) problems.push('ordenar necesita al menos 2 palabras')
     for (const d of ex.distractors ?? []) if (ex.words.includes(d)) problems.push(`distractor "${d}" también es correcto`)
+  } else if (ex.kind === 'match') {
+    if (ex.pairs.length < 3) problems.push('emparejar necesita al menos 3 pares')
+    if (new Set(ex.pairs.map((p) => p.sl)).size !== ex.pairs.length) problems.push('emparejar: palabras repetidas')
+    if (new Set(ex.pairs.map((p) => p.es)).size !== ex.pairs.length) problems.push('emparejar: significados repetidos')
   } else {
     if (ex.options.length < 2) problems.push('necesita al menos 2 opciones')
     if (ex.answer < 0 || ex.answer >= ex.options.length) problems.push(`respuesta ${ex.answer} fuera de rango`)
@@ -101,10 +106,48 @@ describe('contenido ampliado', () => {
             const s = count(id)
             return s && s.kind === 'exercises' ? s.exercises.length : 0
           }
-          expect(exercises('frases')).toBeGreaterThanOrEqual(14)
+          expect(exercises('frases')).toBeGreaterThanOrEqual(12)
           expect(exercises('practica')).toBeGreaterThanOrEqual(25)
           expect(exercises('desafio')).toBe(15)
         }
+      })
+
+      it('ningún ejercicio se repite entre secciones (ni con otro sorteo)', () => {
+        // Cada sección se arma por separado al entrar, así que se comparan sorteos distintos.
+        const sectionOf = (id: string, seed: number) => {
+          const s = buildSections(unit, seeded(seed)).find((x) => x.id === id)
+          return s && (s.kind === 'exercises' || s.kind === 'dialogue') ? s.exercises : []
+        }
+        const signature = looseSignature
+        for (const seed of [7, 8]) {
+          const frases = new Set(sectionOf('frases', seed).map(signature))
+          const practica = new Set(sectionOf('practica', seed + 100).map(signature))
+          const desafio = sectionOf('desafio', seed + 200).map(signature)
+          for (const sig of practica) expect(frases.has(sig), `repetido Frases/Práctica: ${sig}`).toBe(false)
+          for (const sig of desafio) {
+            expect(frases.has(sig), `repetido Frases/Desafío: ${sig}`).toBe(false)
+            expect(practica.has(sig), `repetido Práctica/Desafío: ${sig}`).toBe(false)
+          }
+        }
+      })
+
+      it('las frases se reparten sin repetirse entre grupos', () => {
+        const { a, b, c } = splitExamples(unit)
+        expect(a.length + b.length + c.length).toBe(examplesOf(unit).length)
+        expect(new Set([...a, ...b, ...c]).size).toBe(examplesOf(unit).length)
+        expect(c.length).toBeGreaterThanOrEqual(3)
+      })
+
+      it('cada sección usa sus propios formatos', () => {
+        const sections = buildSections(unit, seeded(5))
+        const exercisesOf = (id: string) => {
+          const s = sections.find((x) => x.id === id)
+          return s && s.kind === 'exercises' ? s.exercises : []
+        }
+        expect(exercisesOf('frases').some((e) => e.kind === 'match')).toBe(true)
+        expect(exercisesOf('frases').some((e) => e.kind === 'order')).toBe(false)
+        expect(exercisesOf('practica').some((e) => e.kind === 'order' && e.prompt.startsWith('Traducí'))).toBe(true)
+        expect(exercisesOf('desafio').some((e) => 'prompt' in e && /bien dicho|está mal/.test(e.prompt))).toBe(true)
       })
     })
   }

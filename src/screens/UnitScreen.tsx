@@ -1,5 +1,5 @@
 import { RuleCard } from '../components/RuleCard'
-import { SECTION_TITLES } from '../data/types'
+import { SECTION_HINTS, SECTION_TITLES } from '../data/types'
 import { findUnit } from '../data/units'
 import { isSectionUnlocked, isUnitUnlocked, sectionKey, type Progress } from '../lib/progress'
 import { NotFound } from './NotFound'
@@ -24,7 +24,10 @@ export function UnitScreen({ unitId, progress }: { unitId: number; progress: Pro
           const label = (
             <>
               <span className={`dot ${dot}`} aria-hidden="true" />
-              <span className="row-title">{i + 1}. {SECTION_TITLES[section.id]}{section.kind === 'dialogue' ? ` · ${section.title}` : ''}</span>
+              <span>
+                <span className="row-title" style={{ display: 'block' }}>{i + 1}. {SECTION_TITLES[section.id]}{section.kind === 'dialogue' ? ` · ${section.title}` : ''}</span>
+                <span className="row-sub" style={{ display: 'block' }}>{SECTION_HINTS[section.id]}</span>
+              </span>
               <span className="row-status">{done ? 'Hecha' : unlocked ? 'Empezar' : 'Bloqueada'}</span>
             </>
           )

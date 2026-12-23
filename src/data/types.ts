@@ -17,7 +17,10 @@ export type Exercise =
   | { kind: 'fill'; prompt: string; before: string; after: string; options: string[]; answer: number; explain?: string }
   /** Escuchar y elegir qué se dijo. */
   | { kind: 'listen'; sl: string; options: string[]; answer: number; explain?: string }
+  /** Emparejar palabras en esloveno con su significado. La respuesta es la cantidad de errores. */
+  | { kind: 'match'; prompt: string; pairs: Pair[]; explain?: string }
 
+/** Opción elegida, palabras ordenadas, o (en emparejar) la cantidad de errores. */
 export type Answer = number | string[]
 
 export interface Rule {
@@ -54,6 +57,15 @@ export const SECTION_TITLES: Record<SectionId, string> = {
   dialogo: 'Diálogo',
   practica: 'Práctica',
   desafio: 'Desafío',
+}
+
+/** Qué se hace en cada sección: cada una tiene sus propios formatos, para que no se repitan. */
+export const SECTION_HINTS: Record<SectionId, string> = {
+  descubri: 'Conocé las palabras y frases nuevas',
+  frases: 'Reconocer: emparejar, elegir y completar',
+  dialogo: 'Comprender una conversación',
+  practica: 'Armar frases en esloveno y en español',
+  desafio: 'Aplicar: encontrar errores y armar frases nuevas',
 }
 
 /** Porcentaje mínimo de respuestas correctas para aprobar el desafío. */
